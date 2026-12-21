@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { DEMO } from '../lib/firebase';
 import { useLanguage } from '../context/LanguageContext';
 
 const placeId = 'ChIJuZ-nlVR0qZYRfRr7RRI0yxU';
@@ -31,52 +32,85 @@ function loadPlaces() {
   return places;
 }
 
-// Google gestiona el contenido y los créditos. Sólo se consulta al abrir la ficha.
-function GuestMedia() {
+// Carga la ficha una vez al acercarse a las reseñas, sin bloquear la portada.
+export function GuestMedia() {
   const { t } = useLanguage();
   const [status, setStatus] = useState('idle');
   const panel = useRef(null);
   useEffect(() => {
-    if (status !== 'loading') return;
-    let active = true;
+    if (!key) return;
     const node = panel.current;
-    const fail = () => active && setStatus('error');
-    const timer = setTimeout(fail, 15000);
-    loadPlaces().then(() => {
+    let active = true, timer, observer;
+    function fail() {
       if (!active) return;
-      const details = document.createElement('gmp-place-details');
-      details.addEventListener('gmp-load', () => active && setStatus('ready'));
-      details.addEventListener('gmp-error', fail);
-      const request = document.createElement('gmp-place-details-place-request');
-      request.setAttribute('place', placeId);
-      details.append(request, document.createElement('gmp-place-all-content'));
-      node.replaceChildren(details);
-    }).catch(fail);
-    return () => { active = false; clearTimeout(timer); };
-  }, [status]);
-  return <>
-    {key && status === 'idle' && <button className="btn secondary" onClick={() => setStatus('loading')}>{t('media')}</button>}
-    {status === 'loading' && <p role="status">{t('loading')}</p>}
-    {status === 'error' && <p role="alert">{t('errorGeneric')}</p>}
-    <div ref={panel} hidden={status === 'error'} />
-    <a className="text-link" href={`${maps}/search/?api=1&query=${query}&query_place_id=${placeId}`} {...external}>
-      {key ? 'Google Maps' : t('media') + ' · Google Maps'} ↗
-    </a>
-  </>;
+      active = false;
+      clearTimeout(timer);
+      node.replaceChildren();
+      setStatus('error');
+    }
+    function start() {
+      observer?.disconnect();
+      setStatus('loading');
+      timer = setTimeout(fail, 15000);
+      loadPlaces().then(() => {
+        if (!active) return;
+        const details = document.createElement('gmp-place-details');
+        details.addEventListener('gmp-load', () => {
+          clearTimeout(timer);
+          if (active) setStatus('ready');
+        });
+        details.addEventListener('gmp-error', fail);
+        const request = document.createElement('gmp-place-details-place-request');
+        request.setAttribute('place', placeId);
+        details.append(request);
+        for (const part of ['name', 'rating', 'media', 'attribution', 'reviews']) {
+          const element = document.createElement('gmp-place-' + part);
+          if (part === 'media') element.setAttribute('lightbox-preferred', '');
+          details.append(element);
+        }
+        node.replaceChildren(details);
+      }).catch(fail);
+    }
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(entries => {
+        if (active && entries.some(entry => entry.isIntersecting)) start();
+      }, {rootMargin: '350px'});
+      observer.observe(node);
+    } else start();
+    return () => {
+      active = false;
+      observer?.disconnect();
+      clearTimeout(timer);
+      node.replaceChildren();
+    };
+  }, []);
+  if ((!key || status === 'error') && !DEMO) return null;
+  return <section className="container section guest-media">
+    <div>
+      <p className="overline">Google Maps</p>
+      <h2>{t('guestReviews')}</h2>
+    </div>
+    <div>
+      {!key && <p className="notice soft">{t('reviewPreview')}</p>}
+      {status === 'loading' && <p role="status">{t('loading')}</p>}
+      {status === 'error' && <p role="alert">{t('errorGeneric')}</p>}
+      <div ref={panel} className="review-panel" />
+    </div>
+  </section>;
 }
 
-export default function Visit() {
+export default function Visit({ standalone = false }) {
+  const Heading = standalone ? 'h1' : 'h2';
   const { t } = useLanguage();
   return <section className="container section visit" id="ubicacion">
     <div>
       <p className="overline">San Pedro de Atacama</p>
-      <h2>{t('location')}</h2>
+      <Heading>{t('location')}</Heading>
       <p>{address}</p>
       <a className="btn primary" href={`${maps}/dir/?api=1&destination=${query}&destination_place_id=${placeId}`} {...external}>{t('directions')} ↗</a>
       <SocialLinks />
-      <GuestMedia />
     </div>
-    <iframe title={address} loading="lazy" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"
+    <iframe title={address} loading={standalone ? "eager" : "lazy"} allowFullScreen referrerPolicy="strict-origin-when-cross-origin"
       src={`${maps}?q=${query}&z=16&output=embed`} />
   </section>;
 }

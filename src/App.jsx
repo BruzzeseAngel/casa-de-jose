@@ -1,3 +1,4 @@
+import Visit from './components/Visit';
 import { lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout';
@@ -19,6 +20,7 @@ export default function App() {
       <Route path="habitaciones" element={<Rooms />} />
       <Route path="habitaciones/:id" element={<RoomDetail />} />
       <Route path="servicios" element={<Services />} />
+      <Route path="ubicacion" element={<Visit standalone />} />
       <Route path="cotizar" element={<Quote />} />
       <Route path="acceso" element={<Access />} />
       <Route path="mis-solicitudes" element={<ProtectedRoute>

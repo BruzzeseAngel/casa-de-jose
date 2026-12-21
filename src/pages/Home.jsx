@@ -1,14 +1,20 @@
 import { traducirTexto } from '../lib/contentTranslations';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+
 import { useLanguage } from '../context/LanguageContext';
 import { obtenerHabitaciones, obtenerTarifas, obtenerServicios, obtenerConfiguracionPortada } from '../lib/data';
 import StaySearch from '../components/StaySearch';
-import Visit from '../components/Visit';
+import { Link, Navigate, useLocation } from 'react-router-dom';
+import Visit, { GuestMedia } from '../components/Visit';
 import RoomCard from '../components/RoomCard';
 import PhotoGallery from '../components/PhotoGallery';
 // Portada pública: reúne catálogo, servicios y fotografías de espacios comunes.
 export default function Home() {
+  const { hash } = useLocation();
+  return hash === '#ubicacion' ? <Navigate to="/ubicacion" replace /> : <Landing />;
+}
+
+function Landing() {
   const { t, lang } = useLanguage();
   const [rooms, setRooms] = useState([]), [tarifas, setTarifas] = useState({}), [services, setServices] = useState([]);
   const [portada, setPortada] = useState({ fotos: [], incluirFotosServicios: false }), [error, setError] = useState(false);
@@ -47,10 +53,10 @@ export default function Home() {
       active = false;
     };
   }, []);
-  // Fotos independientes subidas desde Administración → Portada siempre primero.
+  // El árbol identifica al hostal. Las fotos administrables completan la galería.
   // Opcionalmente se agregan fotos de servicios ACTIVOS marcados para portada.
   // No leemos fotos de habitaciones ni de servicios ocultos.
-  const heroPhotos = [...(portada.fotos?.length ? portada.fotos : [import.meta.env.VITE_HERO_IMAGE_URL]),
+  const heroPhotos = ['/arbol.webp', ...(portada.fotos?.length ? portada.fotos : [import.meta.env.VITE_HERO_IMAGE_URL]),
   ...(portada.incluirFotosServicios !== false ? services.filter(s => s.activo && s.mostrarPortada === true)
     .flatMap(s => (Array.isArray(s.fotos) ? s.fotos : []).filter(Boolean)) : [])].filter(Boolean).slice(0, 12);
   return <>
@@ -91,6 +97,7 @@ export default function Home() {
           <li key={s.id}>{traducirTexto(s.nombre, lang)}</li>)}</ul>
       </div>
     </section>
+    <GuestMedia />
     <Visit />
     <div className="container"><p className="notice soft">{t('availability')}</p></div>
   </>;

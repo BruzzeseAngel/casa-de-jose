@@ -1,5 +1,5 @@
 import {SocialLinks} from './Visit';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useRef,useState,useLayoutEffect} from 'react';
 import {NavLink,Outlet,Link,useLocation} from 'react-router-dom';
 import {useLanguage} from '../context/LanguageContext';
 import {useAuth} from '../context/AuthContext';
@@ -20,10 +20,9 @@ const LANGUAGES = [
 export default function Layout(){
   const {t,lang,setLang}=useLanguage(); const {user,admin,logout}=useAuth();const [open,setOpen]=useState(false);
   const {pathname, hash, key}=useLocation();
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     setOpen(false);
-    if(hash==='#ubicacion') document.getElementById('ubicacion')?.scrollIntoView();
-    else window.scrollTo({top:0,behavior:'instant'});
+    window.scrollTo({top:0,behavior:'instant'});
   },[pathname,hash,key]);
   const languageRef=useRef(null);
   const currentLanguage=LANGUAGES.find(item=>item.code===lang)||LANGUAGES[0];
@@ -46,14 +45,13 @@ export default function Layout(){
       document.removeEventListener('keydown',onKeyDown);
     };
   },[]);
-  const links=[['/',t('home')],['/habitaciones',t('rooms')],['/servicios',t('services')],['/cotizar',t('quote')]];
+  const links=[['/',t('home')],['/habitaciones',t('rooms')],['/servicios',t('services')],['/cotizar',t('quote')],['/ubicacion',t('location')]];
   return <div className="app-shell">
     <header className="site-header"><div className="header-inner container">
-      <Link to="/" className="brand" aria-label="La Casa de José — inicio"><img src="/sol.svg" alt="" width="47"/><span>La Casa de José<small>HOSTAL BOUTIQUE</small></span></Link>
+      <Link to="/" className="brand" aria-label="La Casa de José — inicio"><img src="/logo.webp" alt="" width="62" height="62"/><span>La Casa de José<small>HOSTAL BOUTIQUE</small></span></Link>
       <button className="menu-toggle" type="button" aria-label={open?'Cerrar menú':'Abrir menú'} aria-expanded={open} onClick={()=>setOpen(!open)}>{open?'✕':'☰'}</button>
       <nav className={`main-nav ${open?'nav-open':''}`} aria-label="Navegación principal">
         {links.map(([path,label])=><NavLink key={path} end={path==='/'} to={path} className={({isActive})=>isActive?'nav-active':''} onClick={()=>setOpen(false)}>{label}</NavLink>)}
-        <Link to="/#ubicacion" onClick={()=>setOpen(false)}>{t("location")}</Link>
         {user&&<NavLink to={admin?'/admin':'/mis-solicitudes'} onClick={()=>setOpen(false)}>{admin?t('admin'):t('myRequests')}</NavLink>}
       </nav>
       <div className="header-actions">
@@ -86,6 +84,6 @@ export default function Layout(){
     </div></header>
     {DEMO&&<div className="demo-banner"><div className="container">{t('demo')}</div></div>}
     <main id="contenido"><Outlet/></main>
-    <footer className="footer"><div className="container footer-inner"><div><strong>CASA DE JOSÉ</strong><p>{t('footer')}</p></div><SocialLinks/><Link to="/#ubicacion">Los Algarrobos 220<br/>San Pedro de Atacama, Chile ↗</Link></div></footer>
+    <footer className="footer"><div className="container footer-inner"><div><strong>CASA DE JOSÉ</strong><p>{t('footer')}</p></div><SocialLinks/><Link to="/ubicacion">Los Algarrobos 220<br/>San Pedro de Atacama, Chile ↗</Link></div></footer>
   </div>;
 }
