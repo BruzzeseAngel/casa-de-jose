@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { DEMO } from '../lib/firebase';
 import { obtenerHabitaciones, obtenerTarifas, crearSolicitud } from '../lib/data';
 import { nombreHabitacion } from '../lib/contentTranslations';
-import { hoyChile, vistaCotizacion, formatoCLP } from '../lib/quote.mjs';
+import { nochesEntre, hoyChile, vistaCotizacion, formatoCLP } from '../lib/quote.mjs';
 import CurrencyEstimate from '../components/CurrencyEstimate';
 import { useCurrency } from '../context/CurrencyContext';
 // Cotización de una o varias categorías, con fotos y habitación preseleccionada.
@@ -16,7 +16,12 @@ export default function Quote() {
   const [searchParams] = useSearchParams();
   const [habitaciones, setHabitaciones] = useState([]), [tarifas, setTarifas] = useState({});
   // Las fechas, cantidades y contacto son estados del formulario, no documentos de Firestore.
-  const [entrada, setEntrada] = useState(''), [salida, setSalida] = useState(''), [huespedes, setHuespedes] = useState(2);
+  const start = searchParams.get('entrada'), end = searchParams.get('salida');
+  const valid = start >= hoyChile() && nochesEntre(start, end);
+  const guests = Number(searchParams.get('huespedes'));
+  const [entrada, setEntrada] = useState(valid ? start : '');
+  const [salida, setSalida] = useState(valid ? end : '');
+  const [huespedes, setHuespedes] = useState(Number.isInteger(guests) && guests >= 1 && guests <= 100 ? guests : 2);
   const [seleccion, setSeleccion] = useState([]), [estacionamientoSolicitado, setEstacionamiento] = useState(false);
   const [contacto, setContacto] = useState({ nombre: '', email: '', telefono: '', comentarios: '' });
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [resultado, setResultado] = useState(null);

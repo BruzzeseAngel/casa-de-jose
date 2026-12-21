@@ -54,6 +54,11 @@ const currencyText={
  fr:{commentsOptional:'Commentaires (facultatif)',commentsPlaceholder:'Indiquez vos demandes particulières, votre heure d’arrivée prévue ou toute autre information utile.',characters:'caractères',reference:'Tarif de référence Booking',vatExcluded:'TVA non comprise',currencyLabel:'Devise approximative',currencyLoading:'Chargement du taux…',currencyUpdated:'Taux du',currencyUnavailable:'Conversion indisponible',currencyApprox:'valeur approximative',currencyNetApprox:'Net estimé :',currencyTotalApprox:'Total estimé :',currencyNotice:'Conversion indicative. Le devis officiel reste en pesos chiliens (CLP). Ce n’est pas un moyen de paiement.'}
 };
 const dict={es:{...es,...extra.es,...extraTax.es,...currencyText.es},en:{...en,...extra.en,...extraTax.en,...currencyText.en},pt:{...pt,...extra.pt,...extraTax.pt,...currencyText.pt},de:{...de,...extra.de,...extraTax.de,...currencyText.de},fr:{...fr,...extra.fr,...extraTax.fr,...currencyText.fr}};const Ctx=createContext(null);
+Object.assign(dict.es,{tagline:'Un lugar para descansar entre amaneceres en el altiplano y noches bajo las estrellas.',location:'Ubicación',directions:'Cómo llegar',media:'Fotos y reseñas'});
+Object.assign(dict.en,{tagline:'A place to rest between highland sunrises and nights under the stars.',location:'Location',directions:'Get directions',media:'Photos and reviews'});
+Object.assign(dict.pt,{tagline:'Um lugar para descansar entre o nascer do sol no altiplano e as noites estreladas.',location:'Localização',directions:'Como chegar',media:'Fotos e avaliações'});
+Object.assign(dict.de,{tagline:'Zwischen Sonnenaufgängen im Hochland und Nächten unter den Sternen zur Ruhe kommen.',location:'Lage',directions:'Anfahrt',media:'Fotos und Rezensionen'});
+Object.assign(dict.fr,{tagline:'Une pause entre les levers de soleil sur les hauts plateaux et les nuits étoilées.',location:'Accès',directions:'Itinéraire',media:'Photos et avis'});
 export const useLanguage=()=>useContext(Ctx);
 export function LanguageProvider({children}){
   const [lang,setLang]=useState(()=>{

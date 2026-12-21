@@ -1,3 +1,4 @@
+import { optimizePhoto } from './optimizePhoto';
 import {
   collection,
   doc,
@@ -148,7 +149,8 @@ async function subirFotoEnCarpeta(carpeta, archivo) {
   validarArchivoImagen(archivo);
   const nombreUnico = `${crypto.randomUUID()}`;
   const destino = ref(storage, `${carpeta}/${nombreUnico}`);
-  await uploadBytes(destino, archivo, { contentType: archivo.type });
+  const foto = await optimizePhoto(archivo, carpeta.startsWith('habitaciones/') ? 1440 : 1920);
+  await uploadBytes(destino, foto, { contentType: foto.type, cacheControl: 'public,max-age=604800' });
   return getDownloadURL(destino);
 }
 export const subirFoto = (habitacionId, file) => subirFotoEnCarpeta(`habitaciones/${habitacionId}`, file);
