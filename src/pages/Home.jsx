@@ -1,3 +1,4 @@
+import { Story, FAQ } from "../components/HostalGuide";
 import { traducirTexto } from '../lib/contentTranslations';
 import { useEffect, useState } from 'react';
 
@@ -97,7 +98,9 @@ function Landing() {
           <li key={s.id}>{traducirTexto(s.nombre, lang)}</li>)}</ul>
       </div>
     </section>
+    <Story />
     <GuestMedia />
+    <FAQ />
     <Visit />
     <div className="container"><p className="notice soft">{t('availability')}</p></div>
   </>;

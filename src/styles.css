@@ -436,3 +436,25 @@ gmp-place-details{display:block;width:100%;max-width:400px;max-height:620px;over
     background:linear-gradient(0deg,#211210f5 5%,#24130fe3 41%,#29191899 63%,transparent 87%);
   }
 }
+
+/* Historia y guía para huéspedes */
+.story,.faq{display:grid;grid-template-columns:2fr 3fr;gap:6%;border-bottom:1px solid var(--line)}
+.story{align-items:center}
+.story h2,.faq h2{margin:0 0 24px}
+.story p:not(.overline),.faq details p{color:#604c42;line-height:1.75}
+.story .story-lead:not(.overline){color:var(--forest);font:italic 1.45rem/1.35 Georgia,serif}
+.story-seal{display:grid;place-items:center;aspect-ratio:1;max-width:340px;width:100%;justify-self:center;border-radius:50%;background:radial-gradient(circle,#efdfca 61%,transparent 61.5%);border:1px solid #dcc6aa}
+.story-seal img{width:88%;height:auto;clip-path:circle(40% at 50% 49%)}
+.faq details{border-top:1px solid var(--line)}
+.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{display:flex;align-items:center;justify-content:space-between;gap:15px;cursor:pointer;list-style:none;font-weight:600;line-height:1.4;padding:20px 0}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:'+';font:1.6rem/1 Arial;color:var(--copper)}
+.faq details[open] summary:after{content:'−'}
+.faq details[open] summary,.faq summary:hover{color:var(--copper)}
+.faq details p,.faq details a{margin:0 0 20px}
+@media(max-width:850px){
+  .story,.faq{grid-template-columns:1fr;gap:18px}
+  .story-seal{max-width:165px}
+  .story .overline,.story h2{text-align:center}
+}
